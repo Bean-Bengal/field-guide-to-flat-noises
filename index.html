@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field Guide to Flat Noises</title>
+<style>
+  body {
+    background: #f1e8d4;
+    font-family: "Courier New", monospace;
+    color: #3a2f22;
+    margin: 0;
+    padding: 24px;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .sub { margin: 0 0 24px; font-size: 14px; }
+  #grid { display: flex; flex-wrap: wrap; gap: 18px; }
+  .card {
+    width: 210px;
+    height: 250px;
+    perspective: 700px;
+    cursor: pointer;
+  }
+  .card:focus { outline: none; }
+  .card:focus-visible {
+    outline: 4px solid #e8741c;
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+  .inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s;
+    transform-style: preserve-3d;
+  }
+  .card.flipped .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 3px solid #3a2f22;
+    border-radius: 8px;
+    padding: 14px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .front { background: #fffaf0; }
+  .back { background: #cfe3b8; transform: rotateY(180deg); }
+  .front .name { font-size: 20px; font-weight: bold; margin-top: 10px; }
+  .front .num { font-size: 12px; }
+  .back .where { font-size: 13px; margin-bottom: 14px; }
+  .back .written { font-size: 22px; font-weight: bold; letter-spacing: 1px; word-break: break-word; }
+  .tiny { font-size: 11px; margin-top: 8px; opacity: 0.7; }
+  svg { width: 80px; height: 50px; }
+</style>
+</head>
+<body>
+<h1>Field Guide to Flat Noises</h1>
+<p class="sub">Click a card to turn it over, or Tab to one and press Enter or Space. Some are not very loud.</p>
+<div id="grid"></div>
+
+<script>
+  var noises = [
+    { name: "Fridge hum", where: "From the fridge in my box mansion. It's been going since before I moved in.", written: "mmmmmMMMmmmmmm" },
+    { name: "Cardboard sagging", where: "From the box walls when it's been damp or I lean on them.", written: "fffwwoomp... tk" },
+    { name: "Beanbag sigh", where: "From the beanbag, right after I sit down.", written: "pffhhhhsshh" },
+    { name: "Tiny TV warm-up", where: "From my tiny TV, a second before the picture shows up.", written: "eeeeeEEEEE-tick" },
+    { name: "Cloak flap", where: "From my green cloak, when I turn round too fast.", written: "fwup! fwup." },
+    { name: "Awning drip", where: "From the edge of the awning, after rain. One drop at a time, never in a hurry.", written: "plip.   ...   plip." },
+    { name: "Fridge click-off", where: "From the fridge, when the hum stops by itself. That's when I notice it was ever on.", written: "tk-mmmm... ... " },
+    { name: "Beanbag settle", where: "From the beanbag beads, a few seconds after the sigh, when they finish deciding where to go.", written: "shhk-sk... sk." }
+  ];
+
+  var grid = document.getElementById("grid");
+
+  // little wavy line for the front of each card, a different one each time
+  function wave(i) {
+    var d = "M0 25";
+    for (var x = 5; x <= 80; x += 5) {
+      var y = 25 + Math.sin(x / (6 + i)) * (6 + i * 2);
+      d += " L" + x + " " + y.toFixed(1);
+    }
+    return '<svg viewBox="0 0 80 50"><path d="' + d + '" fill="none" stroke="#3a2f22" stroke-width="2"/></svg>';
+  }
+
+  function flip(card) {
+    card.classList.toggle("flipped");
+    card.setAttribute("aria-pressed", card.classList.contains("flipped") ? "true" : "false");
+  }
+
+  for (var i = 0; i < noises.length; i++) {
+    var n = noises[i];
+    var card = document.createElement("div");
+    card.className = "card";
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-pressed", "false");
+    card.setAttribute("aria-label", "Noise " + (i + 1) + ": " + n.name + ". Press to flip.");
+    card.innerHTML =
+      '<div class="inner">' +
+        '<div class="face front">' +
+          '<div class="num">No. ' + (i + 1) + '</div>' +
+          wave(i) +
+          '<div class="name">' + n.name + '</div>' +
+          '<div class="tiny">click or press Enter to flip</div>' +
+        '</div>' +
+        '<div class="face back">' +
+          '<div class="where">' + n.where + '</div>' +
+          '<div class="written">' + n.written + '</div>' +
+        '</div>' +
+      '</div>';
+    card.onclick = function () {
+      flip(this);
+    };
+    card.onkeydown = function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault(); // stops Space from scrolling the page
+        flip(this);
+      }
+    };
+    grid.appendChild(card);
+  }
+</script>
+</body>
+</html>
