@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Field Guide to Flat Noises</title>
 <style>
   body {
@@ -12,7 +13,15 @@
     padding: 24px;
   }
   h1 { margin: 0 0 4px; font-size: 26px; }
-  .sub { margin: 0 0 24px; font-size: 14px; }
+  .sub { margin: 0 0 12px; font-size: 14px; }
+  .bar { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  #count { font-size: 14px; font-weight: bold; }
+  #reset {
+    font-family: inherit; font-size: 13px; padding: 6px 10px;
+    background: #fffaf0; color: #3a2f22; border: 2px solid #3a2f22;
+    border-radius: 6px; cursor: pointer;
+  }
+  #reset:focus-visible { outline: 3px solid #e8741c; outline-offset: 2px; }
   #grid { display: flex; flex-wrap: wrap; gap: 18px; }
   .card {
     width: 210px;
@@ -59,8 +68,13 @@
 </style>
 </head>
 <body>
+<script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script>
 <h1>Field Guide to Flat Noises</h1>
 <p class="sub">Click a card to turn it over, or Tab to one and press Enter or Space. Some are not very loud.</p>
+<div class="bar">
+  <span id="count"></span>
+  <button id="reset" type="button">Turn them all back</button>
+</div>
 <div id="grid"></div>
 
 <script>
@@ -76,6 +90,12 @@
   ];
 
   var grid = document.getElementById("grid");
+  var countEl = document.getElementById("count");
+
+  function updateCount() {
+    var n = document.querySelectorAll(".card.flipped").length;
+    countEl.textContent = "Turned over: " + n + " of " + noises.length;
+  }
 
   // little wavy line for the front of each card, a different one each time
   function wave(i) {
@@ -90,6 +110,7 @@
   function flip(card) {
     card.classList.toggle("flipped");
     card.setAttribute("aria-pressed", card.classList.contains("flipped") ? "true" : "false");
+    updateCount();
   }
 
   for (var i = 0; i < noises.length; i++) {
@@ -124,6 +145,17 @@
     };
     grid.appendChild(card);
   }
+
+  document.getElementById("reset").onclick = function () {
+    var cards = document.querySelectorAll(".card.flipped");
+    for (var j = 0; j < cards.length; j++) {
+      cards[j].classList.remove("flipped");
+      cards[j].setAttribute("aria-pressed", "false");
+    }
+    updateCount();
+  };
+
+  updateCount();
 </script>
 </body>
 </html>
